@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="安徽太湖中学三维漫游，穿越九处校园地标。支持 97 秒模拟飞行和自由环视。">
+  <title>太湖中学 · 三维校园漫游</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;background:#101a1e;color:#fff;font-family:"Microsoft YaHei",sans-serif}
+    #c{display:block;margin:auto;width:min(100vw,56.25vh);height:auto;touch-action:none}#nav{display:none}
+    #loading{position:fixed;inset:0;z-index:10;background:#102124;display:grid;place-content:center;padding:30px;text-align:center}
+    #loading strong{color:#f2cd88;font:32px KaiTi,serif;letter-spacing:.15em}
+    #loading p{font-size:14px;color:#b5c7c6;line-height:1.8}
+  </style>
+</head>
+<body>
+  <div id="loading" role="status"><strong>太湖中学</strong><p>正在构建校园、光照和玻璃反射…</p><noscript>请开启 JavaScript。</noscript></div>
+  <canvas id="c" width="1080" height="1920" aria-label="三维校园"></canvas>
+  <section id="nav"></section>
+  <script>
+    function showFailure(event) {
+      console.error(event);
+      const p=document.querySelector('#loading p');
+      if(p)p.textContent='校园加载失败。请完整解压项目，使用支持 WebGL 2 的浏览器并开启硬件加速。';
+    }
+    window.addEventListener('error',showFailure,true);
+  </script>
+  <script src="three.r160.min.js"></script>
+  <script src="materials.js"></script>
+  <script src="engine.js"></script>
+  <script src="lettering.js"></script>
+  <script src="landscape.js"></script>
+  <script src="school.js"></script>
+  <script src="entrance.js"></script>
+  <script src="track.js"></script>
+  <script src="flight.js"></script>
+  <script src="render.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>
