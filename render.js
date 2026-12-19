@@ -3,7 +3,13 @@
 // ── 光影 ──
 const water=[],reflectCamera=new T.PerspectiveCamera(),matrix=new T.Matrix4();
 function target(w,h,samples=0){return new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples,depthBuffer:true})}
-const canvas=renderer.domElement,frameBuffer=target(canvas.width,canvas.height,0),rt=target(live?396:630,live?704:1120);
+// 实时版只在硬件支持浮点多采样时启用。离线版在快门时间内直接重绘子帧。
+function liveSamples(){
+ if(!live||!renderer.capabilities.isWebGL2)return 0;
+ const gl=renderer.getContext();
+ return [gl.RGBA16F,gl.DEPTH_COMPONENT24].every(f=>gl.getInternalformatParameter(gl.RENDERBUFFER,f,gl.SAMPLES).includes(4))?4:0
+}
+const canvas=renderer.domElement,frameBuffer=target(canvas.width,canvas.height,liveSamples()),rt=target(live?396:630,live?704:1120);
 function lake(x,z,w,d,level=.192){
  const m=new T.ShaderMaterial({uniforms:{grain:{value:noise},lit:U,still:{value:rt.texture},mirror:{value:matrix},t:timeU,blend:{value:0}},
  vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
@@ -39,8 +45,26 @@ const postMat=new T.ShaderMaterial({uniforms:{src:{value:frameBuffer.texture},pi
  ].join('\n')});
 screen.add(new T.Mesh(new T.PlaneGeometry(2,2),postMat));
 const frust=new T.Frustum(),vp=new T.Matrix4(),clipWater=[new T.Plane(V(0,1,0),-.191)];
+// 校内近摄保留原裁面。升空后将精度留给路面、标线和楼体的厘米级间隙。
+// 自由环视可能平移到校外高楼旁，在靠近高楼时把近裁面收回。
+let highBlocks;
+function setClipRange(){
+ const {x,y,z}=camera.position;
+ let n=16*soft(42,105,y)+16*soft(105,184,y);
+ if(n>0&&y<140){
+  highBlocks??=blocks.filter(b=>b.top>34);
+  for(const b of highBlocks){
+   const clear=Math.max(Math.abs(x-b.x)-b.w*.5-2,Math.abs(z-b.z)-b.d*.5-2,y-b.top-9,0);
+   n=Math.min(n,clear*.23)
+  }
+ }
+ const near=.095+n;
+ if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+ cinematic.clipRange.value.set(camera.near,camera.far)
+}
 function paint(t){
  timeU.value=t;
+ setClipRange();
  camera.updateMatrixWorld(true);frust.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  let mirrorNeeded=false,level=.192;
  for(let m of water){
@@ -66,13 +90,15 @@ function paint(t){
 frameBuffer.depthTexture=new T.DepthTexture(canvas.width,canvas.height,T.UnsignedIntType);
 const aoTarget=target(Math.floor(canvas.width/2),Math.floor(canvas.height/2)),aoScene=new T.Scene();
 const cinematic={gain:{value:1},
+ clipRange:{value:new T.Vector2(camera.near,camera.far)},
  zbuffer:{value:frameBuffer.depthTexture},px:{value:new T.Vector2(1/canvas.width,1/canvas.height)},
  scaleF:{value:new T.Vector2(1,1)},oldView:{value:new T.Matrix4()},amount:{value:1},ao:{value:aoTarget.texture},frameTex:{value:frameBuffer.texture}
 };
 const planeVS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const sampleZ=[
 'varying vec2 v;uniform sampler2D zbuffer;uniform vec2 px,scaleF;',
-'float depth(float z){return .095/(1.-z*(1.-.095/4200.));}',
+'uniform vec2 clipRange;',
+'float depth(float z){return clipRange.x/((1.-z)+z*(clipRange.x/clipRange.y));}',
 'float dz(vec2 uv){return depth(texture2D(zbuffer,uv).r);}',
 'vec3 viewP(vec2 uv){return vec3((uv*2.-1.)*scaleF,-1.)*dz(uv);}',
 'float interleave(){return fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}'

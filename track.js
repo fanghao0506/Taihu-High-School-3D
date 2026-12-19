@@ -44,7 +44,7 @@ function athletics(){
  const mesh=tex(1024,512,(g,w,h)=>{g.strokeStyle='rgba(245,245,220,.8)';g.lineWidth=1.28;g.beginPath();for(let k=0;k<=48;k++){g.moveTo(k*w/48,0);g.lineTo(k*w/48,h);if(k%2===0){g.moveTo(0,h*k/48);g.lineTo(w,h*k/48)}}g.stroke()});
  flat(ox,1.29,z+a*.953,7.33,3.09,mesh,0,-a*.675);clearBox('球门',ox,z+a*.96,7.51,2,0,2.55)
  }
- for(let x of [-121.69,-24.6])for(let z of [-54,-31,17,42])lamp(x===-24.6&&z===17?-25.93:z>0?-27.37:x,z,11.4,true);
+ for(let x of [-121.69,-24.6])for(let z of [-54,-31,17,42])lamp(x===-24.6?-27.37:x,z,11.4,true);
  canopy();courts();
  ground(-125.38,-11,1.44,211,.11,0x8a7266);
  box(-125.54,1.58,-11,.32,3.09,183,ivory);
@@ -83,15 +83,15 @@ function canopy(){
  const block=(x0,x1,bot,y0,zc,width,c,m=wall)=>box((x0+x1)*.5,(bot+y0)*.5,zc,x1-x0,y0-bot,width,c,m);
  // 跑道边缘外三道浅踏步，台口和排水沟
  for(let i=0;i<3;i++){
-  const a=-25.69+.35*i,h=.252+i*.181;
+  const a=-20.04+.35*i,h=.252+i*.181;
   block(a,a+.35,.041,h,z,22.03,0xb4ac9e,pave);
   block(a-.011,a+.061,h-.053,h+.002,z,22.06,0xc7beb1,weather)
  }
- block(-24.64,stair,0,apron,z,22.04,beige,pave);
+ block(-18.99,stair,0,apron,z,22.04,beige,pave);
  for(let a of [-1,1]){
   const edge=z+10.69*a;
-  block(-24.53,stair,.59,.628,edge,.144,0x685e55,metal);
-  for(let i=0;i<80;i++)box(-24.43+.119*i,.633,edge,.028,.014,.145,0x948877,metal)
+  block(-18.92,stair,.59,.628,edge,.144,0x685e55,metal);
+  for(let i=0;i<32;i++)box(-18.84+.119*i,.633,edge,.028,.014,.145,0x948877,metal)
  }
  // 水磨石踏步从台口直达上方平台，不设看台座椅。
  for(let k=0;k<50;k++){
@@ -202,7 +202,7 @@ function canopy(){
  function roofPoint(u,v,lower=0){
   const cross=S(PI*u),length=S(PI*v),arc=Math.pow(Math.max(0,cross),.782);
   const half=11.32-.64*v-2.68*length;
-  const px=-24.98+9.9*v+(.99*v-.81)*arc;
+  const px=-26.99+11.91*v+(.99*v-.81)*arc;
   const py=3.24+6.72*arc+length*(5.84-5.03*arc)-.15*v;
   return [px,py-lower,z+half*C(PI*u)]
  }
@@ -218,7 +218,7 @@ function canopy(){
  scenePut(geo,new T.MeshPhongMaterial({color:0xfaf9f2,specular:0x515862,emissive:0x49433c,shininess:17,side:T.DoubleSide}));
  // 内侧弦杆、展开的扇形支座、三角形钢腹杆和薄膜下的拉线
  for(const edge of [0,1]){
-  const footX=edge?-15.08:-24.98;
+  const footX=edge?-15.08:-26.99;
   for(const a of [-1,1]){
    const zz=z+a*(11.32-.64*edge);
    block(footX-.39,footX+.39,.008,.734,zz,.833,0x928f88,weather);
@@ -317,7 +317,7 @@ function life(){
   box(-31.25,8.71,-176.1+j*3.39,.42,17.45,.35,0xdbc797)
  }
  // 管线格栅、屋顶散热器
- for(let [x,y,z] of [[-75,20.4,-171],[-42,20.4,-171],[113,23.84,-70],[141,23.61,-72],[77,23.77,32],[39,20.33,-20]]){
+ for(let [x,y,z] of [[-75,20.4,-171],[-42,20.4,-171],[124.6,23.58,-70],[148.68,23.58,-72],[77,23.77,32],[39,20.33,-20]]){
   for(let i=0;i<4;i++){
    let a=x-2.13+i*1.49;
    box(a,y,z,1.34,1.34,1.38,steel);box(a,y+.68,z,.93,.06,1.21,0x4c4a46);
